@@ -1,0 +1,504 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: "Russo One", "Arial Black", sans-serif;
+    --font-digital: "Orbitron", ui-monospace, SFMono-Regular, monospace;
+    --font-body: "Inter", system-ui, -apple-system, sans-serif;
+    --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  html {
+    font-family: var(--font-body);
+    background-color: #0b0a1f;
+    color: #f7f2ff;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  :focus-visible {
+    outline: 2px solid #35d8ff;
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-digital {
+  font-family: var(--font-digital);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+.neon-glow-magenta {
+  box-shadow: 0 0 12px rgba(255, 47, 209, 0.6), 0 0 28px rgba(123, 47, 247, 0.4);
+}
+
+.neon-glow-cyan {
+  box-shadow: 0 0 12px rgba(53, 216, 255, 0.45), 0 0 26px rgba(53, 216, 255, 0.2);
+}
+
+.neon-card {
+  position: relative;
+  border: 0;
+  box-shadow:
+    0 0 12px rgba(0, 229, 255, 0.25),
+    0 0 22px rgba(255, 61, 154, 0.22);
+}
+
+.neon-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #00e5ff 0%, #ff3d9a 100%);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.neon-card-hover:hover {
+  box-shadow:
+    0 0 18px rgba(0, 229, 255, 0.38),
+    0 0 30px rgba(255, 61, 154, 0.34);
+}
+
+.white-neon-card {
+  position: relative;
+  border: 0;
+  background-color: #ffffff;
+  box-shadow:
+    0 0 14px rgba(6, 182, 212, 0.22),
+    0 0 20px rgba(217, 70, 239, 0.18);
+  transition: box-shadow 0.25s var(--ease-ui);
+}
+
+.white-neon-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #06b6d4 0%, #d946ef 100%);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.white-neon-card:hover {
+  box-shadow:
+    0 0 22px rgba(6, 182, 212, 0.42),
+    0 0 30px rgba(217, 70, 239, 0.34);
+}
+
+@keyframes gradientSweep {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-gradient-line {
+  background: linear-gradient(90deg, #00e5ff, #ff3d9a, #00e5ff);
+  background-size: 200% 100%;
+  animation: gradientSweep 4.5s ease-in-out infinite;
+}
+
+.food-timeline-rail {
+  background: linear-gradient(
+    90deg,
+    #00e5ff 0%,
+    #ff9b42 25%,
+    #ff2fd1 50%,
+    #a855f7 75%,
+    #00e5ff 100%
+  );
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+}
+
+.food-neon-card {
+  position: relative;
+  border: 0;
+  box-shadow:
+    0 14px 36px -14px rgba(2, 6, 23, 0.9),
+    0 0 16px rgba(0, 229, 255, 0.22);
+}
+
+.food-neon-card::before,
+.food-neon-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.food-neon-card::before {
+  background: conic-gradient(
+    from 215deg at 50% 50%,
+    #00e5ff 0deg,
+    #1be7ff 135deg,
+    #c054ff 185deg,
+    #f6a64d 230deg,
+    #00e5ff 275deg,
+    #00e5ff 360deg
+  );
+  z-index: 15;
+  transition: filter 0.3s var(--ease-ui);
+}
+
+.food-neon-card::after {
+  background: linear-gradient(
+    112deg,
+    transparent 0%,
+    transparent 34%,
+    rgba(255, 255, 255, 0.92) 48%,
+    #00e5ff 52%,
+    rgba(255, 61, 154, 0.9) 56%,
+    transparent 68%,
+    transparent 100%
+  );
+  background-size: 260% 100%;
+  background-position: 135% 0;
+  opacity: 0;
+  z-index: 16;
+  transition:
+    background-position 0.75s var(--ease-ui),
+    opacity 0.25s ease;
+}
+
+.food-neon-card:hover {
+  box-shadow:
+    0 20px 42px -12px rgba(2, 6, 23, 0.95),
+    0 0 24px rgba(0, 229, 255, 0.44),
+    0 0 36px rgba(192, 84, 255, 0.2);
+}
+
+.food-neon-card:hover::before {
+  filter: brightness(1.22);
+}
+
+.food-neon-card:hover::after {
+  opacity: 1;
+  background-position: -55% 0;
+}
+
+@keyframes venueAmbientDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(1.5%, -1.5%, 0) scale(1.04);
+    opacity: 0.92;
+  }
+}
+
+@keyframes venueStatusPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+.animate-venue-ambient {
+  animation: venueAmbientDrift 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-venue-status-pulse {
+  animation: venueStatusPulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.venue-city-grid {
+  background-image:
+    linear-gradient(to right, rgba(53, 216, 255, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 47, 209, 0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 50%, black 25%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 50%, black 25%, transparent 100%);
+}
+
+.venue-accent-underline {
+  background: linear-gradient(90deg, #ff2fd1 0%, #9b4dff 48%, #00e5ff 100%);
+  box-shadow:
+    0 0 12px rgba(255, 47, 209, 0.55),
+    0 0 24px rgba(0, 229, 255, 0.35);
+}
+
+.venue-poster-frame,
+.venue-info-frame {
+  position: relative;
+  border: 0;
+}
+
+.venue-poster-frame::before,
+.venue-info-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.venue-poster-frame {
+  box-shadow:
+    0 24px 55px -16px rgba(4, 3, 18, 0.9),
+    0 0 28px rgba(123, 47, 247, 0.24),
+    0 0 42px rgba(255, 47, 209, 0.14);
+}
+
+.venue-poster-frame::before {
+  background: linear-gradient(
+    140deg,
+    rgba(255, 47, 209, 0.78) 0%,
+    rgba(123, 47, 247, 0.52) 48%,
+    rgba(0, 229, 255, 0.72) 100%
+  );
+  transition: opacity 0.3s var(--ease-ui), filter 0.3s var(--ease-ui);
+}
+
+.venue-poster-frame:hover {
+  box-shadow:
+    0 30px 64px -14px rgba(4, 3, 18, 0.95),
+    0 0 36px rgba(123, 47, 247, 0.36),
+    0 0 54px rgba(255, 47, 209, 0.24);
+}
+
+.venue-poster-frame:hover::before {
+  filter: brightness(1.22);
+}
+
+.venue-info-frame {
+  box-shadow:
+    0 24px 60px -18px rgba(4, 3, 18, 0.92),
+    0 0 26px rgba(53, 216, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.venue-info-frame::before {
+  background: linear-gradient(
+    135deg,
+    rgba(53, 216, 255, 0.58) 0%,
+    rgba(123, 47, 247, 0.42) 52%,
+    rgba(255, 47, 209, 0.62) 100%
+  );
+}
+
+.venue-cta-btn {
+  background: linear-gradient(135deg, #ff2fd1 0%, #b52ff7 55%, #7b2ff7 100%);
+  box-shadow:
+    0 0 18px rgba(255, 47, 209, 0.48),
+    0 0 36px rgba(123, 47, 247, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.venue-cta-btn:hover {
+  box-shadow:
+    0 8px 24px rgba(255, 47, 209, 0.55),
+    0 0 44px rgba(123, 47, 247, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+.countdown-oct-clip {
+  clip-path: polygon(
+    13% 0%,
+    87% 0%,
+    100% 13%,
+    100% 87%,
+    87% 100%,
+    13% 100%,
+    0% 87%,
+    0% 13%
+  );
+}
+
+.countdown-hex-clip {
+  clip-path: polygon(14px 0%, calc(100% - 14px) 0%, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0% 50%);
+}
+
+.countdown-digit-glow {
+  text-shadow:
+    0 0 10px rgba(255, 255, 255, 0.75),
+    0 0 22px rgba(190, 95, 255, 0.85),
+    0 0 36px rgba(255, 47, 209, 0.55);
+}
+
+.countdown-oct-shadow {
+  filter:
+    drop-shadow(0 0 8px rgba(255, 47, 209, 0.45))
+    drop-shadow(0 0 14px rgba(0, 229, 255, 0.25));
+}
+
+@keyframes heroDrift {
+  0% { transform: scale(1.06) translateX(-1.2%); }
+  50% { transform: scale(1.06) translateX(1.2%); }
+  100% { transform: scale(1.06) translateX(-1.2%); }
+}
+
+.animate-hero-drift {
+  animation: heroDrift 90s ease-in-out infinite;
+}
+
+@keyframes marqueeScroll {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.animate-marquee {
+  animation: marqueeScroll 28s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.marquee-edge-fade {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
+}
+
+@keyframes digitFlip {
+  0% {
+    transform: perspective(400px) rotateX(88deg);
+    opacity: 0.35;
+  }
+  100% {
+    transform: perspective(400px) rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+.animate-digit-flip {
+  animation: digitFlip 0.45s var(--ease-ui) forwards;
+}
+
+@keyframes logoPulse {
+  0%, 100% {
+    box-shadow: 0 0 22px rgba(255, 47, 209, 0.4), 0 0 48px rgba(123, 47, 247, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 34px rgba(255, 47, 209, 0.72), 0 0 64px rgba(53, 216, 255, 0.35);
+  }
+}
+
+.animate-logo-pulse {
+  animation: logoPulse 4s ease-in-out infinite;
+}
+
+@keyframes wordMaskRise {
+  0% {
+    transform: translateY(105%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+}
+
+.animate-word-rise {
+  animation: wordMaskRise 0.9s var(--ease-ui) both;
+}
+
+@keyframes shakeField {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.animate-shake {
+  animation: shakeField 0.38s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-hero-drift,
+  .animate-marquee,
+  .animate-digit-flip,
+  .animate-logo-pulse,
+  .animate-word-rise,
+  .animate-shake,
+  .animate-gradient-line,
+  .animate-venue-ambient,
+  .animate-venue-status-pulse {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .food-neon-card::after {
+    display: none;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-ticket {
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: #ffffff !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Hack the City 2027",
+  "description": "24-hour inter-college hackathon hosted by the Department of CSE, K.S.R. College of Engineering on 5–6 February 2027.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
