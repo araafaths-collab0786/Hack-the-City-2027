@@ -7,11 +7,13 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT) || 8080;
 const REGISTRATION_CLOSE_ISO = '2027-02-01T19:30:00+05:30';
 const FEE_PER_PARTICIPANT = 500;
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR = process.env.DATA_DIR?.trim()
+  ? path.resolve(process.env.DATA_DIR.trim())
+  : path.resolve(process.cwd(), 'data');
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
@@ -20,6 +22,8 @@ const db = new DatabaseSync(DB_PATH);
 
 db.exec(`
   PRAGMA journal_mode = WAL;
+  PRAGMA synchronous = NORMAL;
+  PRAGMA busy_timeout = 5000;
   PRAGMA foreign_keys = ON;
 
   CREATE TABLE IF NOT EXISTS admin_config (
@@ -232,8 +236,62 @@ function hasEnvAdmin(): boolean {
   return Boolean(process.env.ADMIN_EMAIL?.trim() && process.env.ADMIN_PASSWORD?.trim());
 }
 
+function getAllowedOrigins(): Set<string> {
+  const raw = process.env.CORS_ORIGIN ?? '';
+  const origins = new Set(
+    raw
+      .split(',')
+      .map((o) => o.trim().replace(/\/+$/, ''))
+      .filter(Boolean)
+  );
+  if (process.env.NODE_ENV !== 'production') {
+    origins.add('http://localhost:3000');
+    origins.add('http://127.0.0.1:3000');
+    origins.add('http://localhost:5173');
+    origins.add('http://127.0.0.1:5173');
+  }
+  return origins;
+}
+
+const allowedOrigins = getAllowedOrigins();
+
 const app = express();
+app.set('trust proxy', 1);
+
+app.use((req, res, next) => {
+  const originHeader = req.headers.origin;
+  if (originHeader) {
+    const normalizedOrigin = originHeader.trim().replace(/\/+$/, '');
+    res.setHeader('Vary', 'Origin');
+    if (allowedOrigins.has(normalizedOrigin)) {
+      res.setHeader('Access-Control-Allow-Origin', normalizedOrigin);
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      res.setHeader('Access-Control-Max-Age', '86400');
+    }
+    if (req.method === 'OPTIONS') {
+      if (allowedOrigins.has(normalizedOrigin)) {
+        res.status(204).end();
+      } else {
+        res.status(403).json({ error: 'Origin not allowed by CORS.' });
+      }
+      return;
+    }
+  }
+  next();
+});
+
 app.use(express.json({ limit: '6mb' }));
+
+// Health check for Railway / uptime probes
+app.get('/api/health', (_req, res) => {
+  try {
+    db.prepare('SELECT 1').get();
+    res.json({ ok: true });
+  } catch {
+    res.status(503).json({ ok: false });
+  }
+});
 
 // Public live stats (no PII)
 app.get('/api/stats', (_req, res) => {
@@ -799,15 +857,37 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
+    const indexHtml = path.join(distPath, 'index.html');
+    if (fs.existsSync(indexHtml)) {
+      app.use(express.static(distPath));
+      app.get('*', (_req, res) => {
+        res.sendFile(indexHtml);
+      });
+    } else {
+      app.get('/', (_req, res) => {
+        res.json({ service: 'Hack the City 2027 API', ok: true });
+      });
+    }
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`Hack the City 2027 server listening on http://localhost:${PORT}`);
   });
+
+  const shutdown = () => {
+    server.close(() => {
+      try {
+        db.exec('PRAGMA wal_checkpoint(TRUNCATE);');
+        db.close();
+      } catch {
+        // ignore close errors during shutdown
+      }
+      process.exit(0);
+    });
+  };
+
+  process.once('SIGTERM', shutdown);
+  process.once('SIGINT', shutdown);
 }
 
 startServer();

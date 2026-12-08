@@ -11,6 +11,7 @@ import { ScheduleSection } from './components/ScheduleSection';
 import { VenueContactCtaFooter } from './components/VenueContactCtaFooter';
 import { VerifyPage } from './components/VerifyPage';
 import type { PublicStats, TeamRecord } from './types/hackathon';
+import { apiUrl } from './utils/api';
 import { isRegistrationClosedClient } from './utils/time';
 
 const SECTION_IDS = [
@@ -61,7 +62,7 @@ export default function App() {
 
   const fetchStats = useCallback(async () => {
     try {
-      const res = await fetch('/api/stats');
+      const res = await fetch(apiUrl('/api/stats'));
       if (res.ok) {
         const data = (await res.json()) as PublicStats;
         setStats(data);
@@ -139,7 +140,7 @@ export default function App() {
 
   const handleParticipantLogout = async () => {
     if (participantToken) {
-      fetch('/api/auth/logout', {
+      fetch(apiUrl('/api/auth/logout'), {
         method: 'POST',
         headers: { Authorization: `Bearer ${participantToken}` },
       }).catch(() => {});
@@ -150,7 +151,7 @@ export default function App() {
 
   const handleAdminLogout = async () => {
     if (adminToken) {
-      fetch('/api/auth/logout', {
+      fetch(apiUrl('/api/auth/logout'), {
         method: 'POST',
         headers: { Authorization: `Bearer ${adminToken}` },
       }).catch(() => {});

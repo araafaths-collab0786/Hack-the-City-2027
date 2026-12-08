@@ -1,6 +1,7 @@
 import { CheckCircle2, Download, ExternalLink, LogOut, Search, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AdminStats, PaymentStatus, TeamRecord } from '../types/hackathon';
+import { apiUrl } from '../utils/api';
 
 interface AdminDashboardProps {
   token: string;
@@ -63,7 +64,7 @@ export function AdminDashboard({
     setLoading(true);
     setError('');
     try {
-      const res = await fetch('/api/admin/teams', {
+      const res = await fetch(apiUrl('/api/admin/teams'), {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json().catch(() => ({}));
@@ -106,7 +107,7 @@ export function AdminDashboard({
   const togglePayment = async (team: TeamRecord) => {
     const nextStatus: PaymentStatus = team.paymentStatus === 'Verified' ? 'Pending' : 'Verified';
     try {
-      const res = await fetch(`/api/admin/teams/${team.id}/payment`, {
+      const res = await fetch(apiUrl(`/api/admin/teams/${team.id}/payment`), {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -129,7 +130,7 @@ export function AdminDashboard({
 
   const toggleAttendance = async (teamId: number, participantId: number, present: boolean) => {
     try {
-      const res = await fetch(`/api/admin/attendance/${participantId}`, {
+      const res = await fetch(apiUrl(`/api/admin/attendance/${participantId}`), {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -161,7 +162,7 @@ export function AdminDashboard({
     setRemovingTeamId(team.id);
     setError('');
     try {
-      const res = await fetch(`/api/admin/teams/${team.id}`, {
+      const res = await fetch(apiUrl(`/api/admin/teams/${team.id}`), {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });

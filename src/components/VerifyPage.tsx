@@ -1,6 +1,7 @@
 import { ArrowLeft, CheckCircle2, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { VerificationResult } from '../types/hackathon';
+import { apiUrl } from '../utils/api';
 
 interface VerifyPageProps {
   bookingId: string;
@@ -17,7 +18,7 @@ export function VerifyPage({ bookingId, token, onBack }: VerifyPageProps) {
     let active = true;
     setLoading(true);
     fetch(
-      `/api/verify?bookingId=${encodeURIComponent(bookingId)}&token=${encodeURIComponent(token)}`
+      apiUrl(`/api/verify?bookingId=${encodeURIComponent(bookingId)}&token=${encodeURIComponent(token)}`)
     )
       .then(async (res) => {
         const json = await res.json().catch(() => ({}));

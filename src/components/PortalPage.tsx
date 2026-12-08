@@ -1,6 +1,7 @@
 import { ArrowLeft, Eye, EyeOff, LogOut, Shield, UserCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { TeamRecord } from '../types/hackathon';
+import { apiUrl } from '../utils/api';
 import { AdminDashboard } from './AdminDashboard';
 import { ParticipantTicket } from './ParticipantTicket';
 
@@ -50,7 +51,7 @@ export function PortalPage({
 
   useEffect(() => {
     if (tab !== 'admin' || adminToken) return;
-    fetch('/api/admin/bootstrap-status')
+    fetch(apiUrl('/api/admin/bootstrap-status'))
       .then((r) => r.json())
       .then((d) => setAdminNeedsSetup(Boolean(d.needsSetup)))
       .catch(() => setAdminNeedsSetup(false));
@@ -61,7 +62,7 @@ export function PortalPage({
     setError('');
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/participant-login', {
+      const res = await fetch(apiUrl('/api/auth/participant-login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), password }),
@@ -83,7 +84,7 @@ export function PortalPage({
     setLoading(true);
     try {
       const endpoint = adminNeedsSetup ? '/api/admin/bootstrap' : '/api/auth/admin-login';
-      const res = await fetch(endpoint, {
+      const res = await fetch(apiUrl(endpoint), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), password }),

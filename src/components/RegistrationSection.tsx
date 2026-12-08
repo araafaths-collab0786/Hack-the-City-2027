@@ -1,6 +1,7 @@
 import { CheckCircle2, Eye, EyeOff, Plus, Trash2, Upload } from 'lucide-react';
 import { useState } from 'react';
 import type { TeamRecord } from '../types/hackathon';
+import { apiUrl } from '../utils/api';
 import { ParticipantTicket } from './ParticipantTicket';
 
 interface MemberDraft {
@@ -151,7 +152,7 @@ export function RegistrationSection({
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/register', {
+      const res = await fetch(apiUrl('/api/register'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
