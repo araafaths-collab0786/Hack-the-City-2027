@@ -241,7 +241,7 @@ function getAllowedOrigins(): Set<string> {
   const origins = new Set(
     raw
       .split(',')
-      .map((o) => o.trim().replace(/\/+$/, ''))
+      .map((o) => o.trim().replace(/^["']|["']$/g, '').replace(/\/+$/, ''))
       .filter(Boolean)
   );
   if (process.env.NODE_ENV !== 'production') {
