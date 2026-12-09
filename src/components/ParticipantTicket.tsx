@@ -51,6 +51,80 @@ function wrapText(
   return currY;
 }
 
+function buildPdfFromJpegCanvas(canvas: HTMLCanvasElement): Blob {
+  const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.95);
+  const base64 = jpegDataUrl.split(',')[1] || '';
+  const binaryStr = atob(base64);
+  const imgBytes = new Uint8Array(binaryStr.length);
+  for (let i = 0; i < binaryStr.length; i++) {
+    imgBytes[i] = binaryStr.charCodeAt(i);
+  }
+
+  // Center the ticket cleanly on an A4 portrait page (595.28 x 841.89 pt)
+  const pageW = 595.28;
+  const pageH = 841.89;
+  const margin = 36;
+  const drawW = pageW - margin * 2;
+  const drawH = drawW * (canvas.height / canvas.width);
+  const drawX = margin;
+  const drawY = (pageH - drawH) / 2;
+
+  const contentStream = `q\n${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${drawX.toFixed(2)} ${drawY.toFixed(2)} cm\n/Im0 Do\nQ\n`;
+  const encoder = new TextEncoder();
+
+  const chunks: Uint8Array[] = [];
+  const offsets: number[] = [];
+  let byteOffset = 0;
+
+  const pushText = (text: string) => {
+    const bytes = encoder.encode(text);
+    chunks.push(bytes);
+    byteOffset += bytes.length;
+  };
+  const pushBytes = (bytes: Uint8Array) => {
+    chunks.push(bytes);
+    byteOffset += bytes.length;
+  };
+
+  pushText('%PDF-1.4\n');
+  pushBytes(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+
+  offsets[1] = byteOffset;
+  pushText('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+  offsets[2] = byteOffset;
+  pushText('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+  offsets[3] = byteOffset;
+  pushText(
+    `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(
+      2
+    )}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
+  );
+
+  offsets[4] = byteOffset;
+  pushText(
+    `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`
+  );
+  pushBytes(imgBytes);
+  pushText('\nendstream\nendobj\n');
+
+  const contentBytes = encoder.encode(contentStream);
+  offsets[5] = byteOffset;
+  pushText(`5 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`);
+  pushBytes(contentBytes);
+  pushText('endstream\nendobj\n');
+
+  const xrefStart = byteOffset;
+  pushText('xref\n0 6\n0000000000 65535 f \n');
+  for (let i = 1; i <= 5; i++) {
+    pushText(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+  }
+  pushText(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`);
+
+  return new Blob(chunks as BlobPart[], { type: 'application/pdf' });
+}
+
 export function ParticipantTicket({
   team,
   totalParticipants,
@@ -59,6 +133,7 @@ export function ParticipantTicket({
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [showSupport, setShowSupport] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   const memberCount = team.participants.length;
   const otherMembers = team.participants
@@ -88,16 +163,14 @@ export function ParticipantTicket({
     };
   }, [verifyUrl]);
 
-  const handleDownloadPng = async () => {
-    setDownloading(true);
-    try {
-      const width = 1040;
-      const height = 1060;
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+  const renderTicketCanvas = async (): Promise<HTMLCanvasElement | null> => {
+    const width = 1040;
+    const height = 1060;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
 
       // Subtle outer backdrop
       ctx.fillStyle = '#f3f4f6';
@@ -170,8 +243,15 @@ export function ParticipantTicket({
       ctx.textAlign = 'left';
 
       // QR code on left
-      if (qrDataUrl) {
-        const qrImg = await loadImg(qrDataUrl);
+      const activeQrUrl =
+        qrDataUrl ||
+        (await QRCode.toDataURL(verifyUrl, {
+          width: 420,
+          margin: 1,
+          color: { dark: '#0b0b12', light: '#ffffff' },
+        }).catch(() => ''));
+      if (activeQrUrl) {
+        const qrImg = await loadImg(activeQrUrl);
         ctx.drawImage(qrImg, cardX + 46, 488, 285, 285);
       }
 
@@ -226,14 +306,43 @@ export function ParticipantTicket({
       ctx.fillStyle = '#334155';
       ctx.font = '500 22px Arial, sans-serif';
       ctx.fillText(`${memberCount} Persons`, cardX + cardW - 40, 974);
-      ctx.textAlign = 'left';
+    ctx.textAlign = 'left';
 
+    return canvas;
+  };
+
+  const handleDownloadPng = async () => {
+    setDownloading(true);
+    try {
+      const canvas = await renderTicketCanvas();
+      if (!canvas) return;
       const link = document.createElement('a');
       link.download = `${team.bookingId}_HackTheCity2027_Ticket.png`;
       link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
       link.click();
+      link.remove();
     } finally {
       setDownloading(false);
+    }
+  };
+
+  const handleDownloadPdf = async () => {
+    setDownloadingPdf(true);
+    try {
+      const canvas = await renderTicketCanvas();
+      if (!canvas) return;
+      const pdfBlob = buildPdfFromJpegCanvas(canvas);
+      const blobUrl = URL.createObjectURL(pdfBlob);
+      const link = document.createElement('a');
+      link.download = `${team.bookingId}_HackTheCity2027_Ticket.pdf`;
+      link.href = blobUrl;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+    } finally {
+      setDownloadingPdf(false);
     }
   };
 
@@ -296,7 +405,8 @@ export function ParticipantTicket({
                 <strong>Payment Status:</strong> {team.paymentStatus} (UPI: {team.upiTransactionId})
               </p>
               <p>
-                <strong>Organiser Desk:</strong> Aneesha S (9943117109) · Araafath S (9150587076)
+                <strong>Organiser Desk:</strong> Aneesha S (9943117109) · Araafath S (9150587076) ·
+                Baladith R (8015616233) · Niranjan T (6380685858)
               </p>
               {onOpenVerify && (
                 <button
@@ -393,11 +503,12 @@ export function ParticipantTicket({
 
         <button
           type="button"
-          onClick={() => window.print()}
-          className="inline-flex min-h-[46px] items-center gap-2 rounded-[4px] border border-[#35d8ff] bg-[#14082a]/80 px-5 py-2.5 text-sm font-semibold text-[#35d8ff] hover:bg-[#35d8ff]/15 transition-all cursor-pointer"
+          onClick={handleDownloadPdf}
+          disabled={downloadingPdf}
+          className="inline-flex min-h-[46px] items-center gap-2 rounded-[4px] border border-[#35d8ff] bg-[#14082a]/80 px-5 py-2.5 text-sm font-semibold text-[#35d8ff] hover:bg-[#35d8ff]/15 transition-all cursor-pointer disabled:opacity-60"
         >
           <Printer className="h-4 w-4" />
-          Download PDF
+          {downloadingPdf ? 'Rendering PDF...' : 'Download PDF'}
         </button>
 
         {onOpenVerify && (

@@ -233,6 +233,10 @@ export function PortalPage({
                   ))}
                 </div>
 
+                <p className="text-center font-display text-lg sm:text-xl text-[#35d8ff] no-print">
+                  Download your Registration ticket while coming to Hackathon
+                </p>
+
                 <ParticipantTicket
                   team={participantTeam}
                   totalParticipants={totalParticipants}
@@ -250,7 +254,7 @@ export function PortalPage({
 
                 <div>
                   <label htmlFor="p-email" className="block text-xs text-[#b9a9d9] mb-1.5">
-                    Email ID
+                    Team Lead&apos;s Email ID
                   </label>
                   <input
                     id="p-email"
