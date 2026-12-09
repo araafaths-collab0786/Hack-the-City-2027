@@ -595,7 +595,7 @@ export function HeroSkyTearCanvas({ imageSrc, containerRef }: HeroSkyTearCanvasP
       setCanvasReady(true);
     }
 
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    container.addEventListener('pointermove', onPointerMove, { passive: true });
     container.addEventListener('touchmove', onTouchMove, { passive: true });
     container.addEventListener('touchend', onTouchEnd, { passive: true });
     window.addEventListener('resize', onResize);
@@ -605,7 +605,7 @@ export function HeroSkyTearCanvas({ imageSrc, containerRef }: HeroSkyTearCanvasP
       disposed = true;
       if (rafId) window.cancelAnimationFrame(rafId);
       io.disconnect();
-      window.removeEventListener('pointermove', onPointerMove);
+      container.removeEventListener('pointermove', onPointerMove);
       container.removeEventListener('touchmove', onTouchMove);
       container.removeEventListener('touchend', onTouchEnd);
       window.removeEventListener('resize', onResize);

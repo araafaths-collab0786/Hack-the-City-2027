@@ -57,7 +57,7 @@ function FlipBox({
   return (
     <div className="countdown-oct-shadow relative aspect-[118/124] w-full select-none">
       {/* Frosted dark violet-indigo glass body */}
-      <div className="countdown-oct-clip absolute inset-[2px] flex flex-col items-center justify-center bg-gradient-to-b from-[#1a0d38]/75 via-[#12082a]/65 to-[#260b47]/75 backdrop-blur-md px-1.5 py-2">
+      <div className="countdown-oct-clip absolute inset-[2px] flex flex-col items-center justify-center bg-gradient-to-b from-[#1a0d38]/92 via-[#12082a]/88 to-[#260b47]/92 px-1.5 py-2">
         <span
           key={value}
           className="animate-digit-flip countdown-digit-glow font-display text-[24px] sm:text-[38px] leading-none tracking-wide text-white tabular-nums"
@@ -154,19 +154,14 @@ export function HeroSection({ registrationClosed }: HeroSectionProps) {
         <img
           src="/assets/aistudio/Can_My_PC_Run_GTA_6__Check_in_30_Seconds_9afe5539.jpg"
           alt=""
+          decoding="async"
           crossOrigin="anonymous"
-          className="animate-hero-drift h-full w-full object-cover opacity-80"
+          className="h-full w-full object-cover opacity-80"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#0b0a1f]/75 via-[#0b0a1f]/65 to-[#0b0a1f]" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0b0a1f]/85 via-[#0b0a1f]/45 to-[#0b0a1f]/75" />
-        {/* Faint SVG film grain */}
-        <div
-          className="absolute inset-0 opacity-[0.045] mix-blend-overlay"
-          style={{
-            backgroundImage:
-              'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.85\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\'/%3E%3C/svg%3E")',
-          }}
-        />
+        {/* Lightweight subtle mesh overlay */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(123,47,247,0.15),transparent)]" />
         <HeroSkyTearCanvas
           imageSrc="/assets/aistudio/Can_My_PC_Run_GTA_6__Check_in_30_Seconds_9afe5539.jpg"
           containerRef={heroRef}
@@ -354,7 +349,7 @@ export function HeroSection({ registrationClosed }: HeroSectionProps) {
       </div>
 
       {/* Stats Strip Below Hero */}
-      <div className="relative z-10 border-t border-white/12 bg-[#0b0a1f]/90 backdrop-blur-md">
+      <div className="relative z-10 border-t border-white/12 bg-[#0b0a1f]/96">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/12">
             <div className="py-5 sm:px-6 first:sm:pl-0">

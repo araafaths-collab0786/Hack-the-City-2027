@@ -179,10 +179,14 @@ export function VenueContactCtaFooter({
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="venue-city-grid absolute inset-0 opacity-85" />
 
-          {/* Controlled radial neon illumination */}
-          <div className="animate-venue-ambient absolute -top-24 -left-24 h-[460px] w-[460px] rounded-full bg-[#ff2fd1]/16 blur-[120px]" />
-          <div className="animate-venue-ambient absolute top-1/3 left-1/2 -translate-x-1/2 h-[380px] w-[580px] rounded-full bg-[#7b2ff7]/18 blur-[130px]" />
-          <div className="animate-venue-ambient absolute -bottom-24 -right-16 h-[420px] w-[460px] rounded-full bg-[#00e5ff]/14 blur-[120px]" />
+          {/* Lightweight static radial neon illumination (zero blur filter overhead) */}
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 12% 18%, rgba(255, 47, 209, 0.14) 0%, transparent 42%), radial-gradient(circle at 52% 48%, rgba(123, 47, 247, 0.16) 0%, transparent 48%), radial-gradient(circle at 88% 82%, rgba(0, 229, 255, 0.12) 0%, transparent 42%)',
+            }}
+          />
 
           {/* Subtle diagonal atmospheric light streaks */}
           <div className="absolute -top-20 left-[18%] h-[140%] w-px rotate-[24deg] bg-gradient-to-b from-transparent via-[#00e5ff]/15 to-transparent" />
@@ -247,15 +251,11 @@ export function VenueContactCtaFooter({
                 venueVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
               }`}
             >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-3 rounded-[16px] bg-gradient-to-tr from-[#7b2ff7]/22 via-[#ff2fd1]/16 to-[#00e5ff]/18 blur-2xl opacity-80"
-              />
 
-              <div className="venue-poster-frame group relative rounded-[10px] bg-[#0e0c29]/88 backdrop-blur-xl p-3.5 sm:p-5 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5">
-                <div className="relative overflow-hidden rounded-[6px] bg-[#070618] p-2 sm:p-2.5 ring-1 ring-white/10">
+              <div className="venue-poster-frame group relative rounded-[10px] bg-[#0e0c29]/95 p-3.5 sm:p-5 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5">
+                <div className="relative overflow-hidden rounded-[6px] bg-white p-3 sm:p-4 ring-1 ring-white/10">
                   {posterError ? (
-                    <div className="flex aspect-[3/4] w-full flex-col items-center justify-center rounded-[4px] bg-gradient-to-br from-[#161440] to-[#0b0a1f] p-6 text-center">
+                    <div className="flex aspect-square w-full flex-col items-center justify-center rounded-[4px] bg-gradient-to-br from-[#161440] to-[#0b0a1f] p-6 text-center">
                       <span className="font-display text-2xl text-white">Hack the City 2027</span>
                       <span className="mt-2 text-sm text-[#35d8ff]">
                         Chandrayaan Hall · 5–6 February 2027
@@ -263,8 +263,10 @@ export function VenueContactCtaFooter({
                     </div>
                   ) : (
                     <img
-                      src="/assets/aistudio/Hack_the_City_2027_Poster_de5eecce.png"
-                      alt="Hack the City 2027 Official Event Poster"
+                      src="/assets/aistudio/Screenshot_2026-12-09_145033_3932ec74.png"
+                      alt="K.S.R. College of Engineering Emblem"
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       crossOrigin="anonymous"
                       onError={() => setPosterError(true)}
@@ -281,16 +283,7 @@ export function VenueContactCtaFooter({
                 venueVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
               }`}
             >
-              <div className="venue-info-frame relative overflow-hidden rounded-[10px] bg-[#0e0c29]/84 backdrop-blur-xl p-6 sm:p-8 lg:p-10">
-                {/* Subtle ambient interior corner sheen */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full bg-[#35d8ff]/10 blur-3xl"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-[#ff2fd1]/10 blur-3xl"
-                />
+              <div className="venue-info-frame relative overflow-hidden rounded-[10px] bg-[#0e0c29]/94 p-6 sm:p-8 lg:p-10">
 
                 <div className="relative z-10 divide-y divide-white/10">
                   {venueDetails.map((item, idx) => {
@@ -398,7 +391,7 @@ export function VenueContactCtaFooter({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
           {/* Card 1: Student Organisers */}
-          <div className="neon-card neon-card-hover rounded-[6px] bg-[#161440]/85 backdrop-blur-md p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(.2,.8,.2,1)]">
+          <div className="neon-card neon-card-hover rounded-[6px] bg-[#161440]/94 p-6 sm:p-8 flex flex-col justify-between transition-shadow duration-300 ease-[cubic-bezier(.2,.8,.2,1)]">
             <h3 className="font-display text-xl sm:text-2xl text-white mb-4">
               Student Organisers
             </h3>
@@ -408,7 +401,7 @@ export function VenueContactCtaFooter({
                 <a
                   key={org.phone}
                   href={`tel:${org.phone}`}
-                  className="group flex min-h-[52px] items-center justify-between gap-4 rounded-[6px] px-2 py-3 transition-all hover:bg-[#ff2fd1]/10 hover:px-3 hover:shadow-[0_0_16px_rgba(255,47,209,0.22)]"
+                  className="group flex min-h-[52px] items-center justify-between gap-4 rounded-[6px] px-2 py-3 transition-colors hover:bg-[#ff2fd1]/10 hover:px-3"
                 >
                   <span className="font-medium text-sm sm:text-base text-[#f7f2ff] group-hover:text-white">
                     {org.name}
@@ -423,7 +416,7 @@ export function VenueContactCtaFooter({
           </div>
 
           {/* Card 2: Faculty Coordinator (editable details) */}
-          <div className="neon-card neon-card-hover rounded-[6px] bg-[#161440]/85 backdrop-blur-md p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(.2,.8,.2,1)]">
+          <div className="neon-card neon-card-hover rounded-[6px] bg-[#161440]/94 p-6 sm:p-8 flex flex-col justify-between transition-shadow duration-300 ease-[cubic-bezier(.2,.8,.2,1)]">
             <div>
               <h3 className="font-display text-xl sm:text-2xl text-white mb-4">
                 Faculty Coordinator
@@ -452,6 +445,8 @@ export function VenueContactCtaFooter({
           <img
             src="/assets/aistudio/Neon_Synthwave_Countdown__Sunset_City_Race_0d1cea16.png"
             alt=""
+            loading="lazy"
+            decoding="async"
             crossOrigin="anonymous"
             className="h-full w-full object-cover opacity-50"
           />
@@ -459,7 +454,7 @@ export function VenueContactCtaFooter({
         </div>
 
         <div className="relative z-10 mx-auto max-w-[1100px] px-4 sm:px-6 py-16 sm:py-20">
-          <div className="rounded-[6px] border border-[#ff2fd1]/45 bg-[#0b0a1f]/65 backdrop-blur-md p-8 sm:p-12 text-center shadow-[0_0_40px_rgba(123,47,247,0.3)]">
+          <div className="rounded-[6px] border border-[#ff2fd1]/45 bg-[#0b0a1f]/88 p-8 sm:p-12 text-center shadow-[0_0_40px_rgba(123,47,247,0.3)]">
             <span className="inline-flex items-center rounded-full border border-[#35d8ff]/50 bg-[#35d8ff]/15 px-4 py-1 font-digital text-xs font-bold tracking-[0.14em] text-[#35d8ff]">
               Event coming soon
             </span>

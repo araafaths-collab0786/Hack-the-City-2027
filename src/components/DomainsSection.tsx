@@ -77,7 +77,7 @@ export function DomainsSection() {
           <div
             key={domain.name}
             style={{ transitionDelay: visible ? `${idx * 90}ms` : '0ms' }}
-            className={`neon-card neon-card-hover group relative overflow-hidden rounded-[6px] bg-gradient-to-br from-[#161440] to-[#0b0a1f] min-h-[210px] sm:min-h-[230px] p-6 sm:p-7 flex flex-col justify-between transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1 ${
+            className={`neon-card neon-card-hover group relative overflow-hidden rounded-[6px] bg-gradient-to-br from-[#161440] to-[#0b0a1f] min-h-[210px] sm:min-h-[230px] p-6 sm:p-7 flex flex-col justify-between transition-[transform,opacity] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1 ${
               idx < 3 ? 'md:col-span-2' : 'md:col-span-3'
             } ${visible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}
           >
@@ -85,6 +85,8 @@ export function DomainsSection() {
             <img
               src={domain.image}
               alt={domain.alt}
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-60 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-105 group-hover:opacity-75"
             />

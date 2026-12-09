@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import dotenv from 'dotenv';
+import Razorpay from 'razorpay';
 
 dotenv.config();
 
@@ -344,6 +345,122 @@ app.get('/api/stats', (_req, res) => {
   });
 });
 
+// ==========================================
+// Razorpay Standard Web Checkout Endpoints
+// ==========================================
+
+// Create Order (POST /api/create-order and /api/razorpay/create-order)
+app.post(['/api/create-order', '/api/razorpay/create-order'], async (req, res) => {
+  try {
+    const keyId = process.env.RAZORPAY_KEY_ID?.trim();
+    const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
+    if (!keyId || !keySecret) {
+      res.status(401).json({ error: 'Razorpay API credentials not configured on the server.' });
+      return;
+    }
+
+    const body = req.body ?? {};
+    const amount = Number(body.amount);
+    const currency =
+      typeof body.currency === 'string' && body.currency.trim()
+        ? body.currency.trim().toUpperCase()
+        : 'INR';
+    const receipt =
+      typeof body.receipt === 'string' && body.receipt.trim()
+        ? body.receipt.trim().slice(0, 40)
+        : `rcpt_${Date.now()}`;
+
+    if (!amount || Number.isNaN(amount) || amount < 100) {
+      res.status(400).json({ error: 'Amount must be at least 100 paise (₹1.00).' });
+      return;
+    }
+
+    const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
+    const order = await razorpay.orders.create({
+      amount: Math.round(amount),
+      currency,
+      receipt,
+      notes: typeof body.notes === 'object' && body.notes !== null ? body.notes : {},
+    });
+
+    res.json({
+      order_id: order.id,
+      amount: order.amount,
+      currency: order.currency,
+      key_id: keyId,
+    });
+  } catch (err: unknown) {
+    console.error('Razorpay order creation error:', err);
+    const errorObj = err as { statusCode?: number; error?: { code?: string; description?: string } };
+    if (errorObj?.statusCode === 401 || errorObj?.error?.code === 'BAD_REQUEST_ERROR') {
+      res.status(401).json({ error: errorObj?.error?.description || 'Razorpay authentication failed.' });
+      return;
+    }
+    res.status(500).json({ error: errorObj?.error?.description || 'Failed to create Razorpay order.' });
+  }
+});
+
+// Verify Payment Signature (POST /api/verify-payment and /api/razorpay/verify-payment)
+app.post(['/api/verify-payment', '/api/razorpay/verify-payment'], (req, res) => {
+  try {
+    const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
+    if (!keySecret) {
+      res.status(500).json({ success: false, error: 'Razorpay key secret not configured on server.' });
+      return;
+    }
+
+    const body = req.body ?? {};
+    const order_id = body.razorpay_order_id || body.order_id;
+    const payment_id = body.razorpay_payment_id || body.payment_id;
+    const signature = body.razorpay_signature || body.signature;
+
+    if (!order_id || !payment_id || !signature) {
+      res.status(400).json({
+        success: false,
+        error: 'Missing required parameters: razorpay_order_id, razorpay_payment_id, and razorpay_signature are required.',
+      });
+      return;
+    }
+
+    const text = `${order_id}|${payment_id}`;
+    const generated_signature = crypto
+      .createHmac('sha256', keySecret)
+      .update(text)
+      .digest('hex');
+
+    const genBuf = Buffer.from(generated_signature);
+    const sigBuf = Buffer.from(String(signature));
+
+    if (genBuf.length !== sigBuf.length || !crypto.timingSafeEqual(genBuf, sigBuf)) {
+      res.status(400).json({
+        success: false,
+        error: 'Payment verification failed: Signature mismatch.',
+      });
+      return;
+    }
+
+    if (body.bookingId) {
+      try {
+        db.prepare(
+          "UPDATE teams SET payment_status = 'Verified', upi_transaction_id = ? WHERE booking_id = ?"
+        ).run(String(payment_id), String(body.bookingId));
+      } catch (err) {
+        console.error('Error auto-verifying team booking:', err);
+      }
+    }
+
+    res.json({
+      success: true,
+      message: 'Payment verified successfully.',
+      order_id,
+      payment_id,
+    });
+  } catch (err) {
+    console.error('Razorpay signature verification error:', err);
+    res.status(500).json({ success: false, error: 'Internal server error verifying signature.' });
+  }
+});
+
 // Registration endpoint
 app.post('/api/register', (req, res) => {
   if (isRegistrationClosed()) {
@@ -355,10 +472,34 @@ app.post('/api/register', (req, res) => {
   const teamName = typeof body.teamName === 'string' ? body.teamName.trim() : '';
   const lead = body.lead ?? {};
   const membersInput = Array.isArray(body.members) ? body.members : [];
-  const upiTransactionId =
+  let upiTransactionId =
     typeof body.upiTransactionId === 'string' ? body.upiTransactionId.trim() : '';
-  const paymentScreenshot = body.paymentScreenshot;
+  let paymentScreenshot = body.paymentScreenshot;
   const confirmedAccurate = body.confirmedAccurate === true;
+
+  // Check if paid and verified online via Razorpay
+  const razorpayPaymentId =
+    typeof body.razorpayPaymentId === 'string' ? body.razorpayPaymentId.trim() : '';
+  const razorpayOrderId =
+    typeof body.razorpayOrderId === 'string' ? body.razorpayOrderId.trim() : '';
+  const razorpaySignature =
+    typeof body.razorpaySignature === 'string' ? body.razorpaySignature.trim() : '';
+
+  let isOnlineVerified = false;
+  const razorpaySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
+  if (razorpayPaymentId && razorpayOrderId && razorpaySignature && razorpaySecret) {
+    const text = `${razorpayOrderId}|${razorpayPaymentId}`;
+    const generated = crypto.createHmac('sha256', razorpaySecret).update(text).digest('hex');
+    const genBuf = Buffer.from(generated);
+    const sigBuf = Buffer.from(razorpaySignature);
+    if (genBuf.length === sigBuf.length && crypto.timingSafeEqual(genBuf, sigBuf)) {
+      isOnlineVerified = true;
+      upiTransactionId = razorpayPaymentId;
+      if (!paymentScreenshot) {
+        paymentScreenshot = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200"><rect width="100%" height="100%" fill="%23161440"/><text x="50%" y="40%" fill="%2335d8ff" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle">Razorpay Verified Payment</text><text x="50%" y="65%" fill="%23f7f2ff" font-family="sans-serif" font-size="14" text-anchor="middle">${razorpayPaymentId}</text></svg>`;
+      }
+    }
+  }
 
   if (!teamName || teamName.length > 100) {
     res.status(400).json({ error: 'Please enter a valid Team Name (1–100 characters).' });
@@ -419,11 +560,11 @@ app.post('/api/register', (req, res) => {
   }
 
   if (!upiTransactionId || upiTransactionId.length < 4 || upiTransactionId.length > 80) {
-    res.status(400).json({ error: 'Please provide a valid UPI Transaction ID.' });
+    res.status(400).json({ error: 'Please provide a valid UPI or Razorpay Transaction ID.' });
     return;
   }
 
-  if (!isValidScreenshot(paymentScreenshot)) {
+  if (!isOnlineVerified && !isValidScreenshot(paymentScreenshot)) {
     res.status(400).json({ error: 'Please upload a valid payment screenshot image (PNG/JPG/WebP).' });
     return;
   }
@@ -439,6 +580,7 @@ app.post('/api/register', (req, res) => {
   const leadPasswordHash = hashPassword(lead.password);
   const qrToken = crypto.randomBytes(16).toString('hex');
   const nowIso = new Date().toISOString();
+  const paymentStatus = isOnlineVerified ? 'Verified' : 'Pending';
 
   try {
     db.exec('BEGIN IMMEDIATE');
@@ -463,7 +605,7 @@ app.post('/api/register', (req, res) => {
           booking_id, team_name, lead_name, lead_email, lead_phone, lead_college,
           lead_password_hash, upi_transaction_id, payment_screenshot, payment_status,
           confirmed_accurate, total_amount, qr_token, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', 1, ?, ?, ?)`
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`
       )
       .run(
         bookingId,
@@ -475,6 +617,7 @@ app.post('/api/register', (req, res) => {
         leadPasswordHash,
         upiTransactionId,
         paymentScreenshot,
+        paymentStatus,
         totalAmount,
         qrToken,
         nowIso
