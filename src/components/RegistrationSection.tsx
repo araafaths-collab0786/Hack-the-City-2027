@@ -34,7 +34,8 @@ async function compressImageToDataUrl(file: File): Promise<string> {
     reader.readAsDataURL(file);
   });
 
-  if (rawUrl.length <= 1_400_000) return rawUrl;
+  const isSupportedFormat = /^data:image\/(png|jpeg|jpg|webp);base64,/i.test(rawUrl);
+  if (isSupportedFormat && rawUrl.length <= 1_400_000) return rawUrl;
 
   const img = await new Promise<HTMLImageElement>((resolve, reject) => {
     const el = new Image();

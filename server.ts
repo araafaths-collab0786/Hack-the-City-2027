@@ -236,24 +236,64 @@ function hasEnvAdmin(): boolean {
   return Boolean(process.env.ADMIN_EMAIL?.trim() && process.env.ADMIN_PASSWORD?.trim());
 }
 
-function getAllowedOrigins(): Set<string> {
-  const raw = process.env.CORS_ORIGIN ?? '';
-  const origins = new Set(
-    raw
-      .split(',')
-      .map((o) => o.trim().replace(/^["']|["']$/g, '').replace(/\/+$/, ''))
-      .filter(Boolean)
-  );
-  if (process.env.NODE_ENV !== 'production') {
-    origins.add('http://localhost:3000');
-    origins.add('http://127.0.0.1:3000');
-    origins.add('http://localhost:5173');
-    origins.add('http://127.0.0.1:5173');
-  }
-  return origins;
+interface OriginAllowlist {
+  exact: Set<string>;
+  patterns: RegExp[];
 }
 
-const allowedOrigins = getAllowedOrigins();
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function normalizeOriginEntry(entry: string): string {
+  const cleaned = entry.trim().replace(/^["']|["']$/g, '').replace(/\/+$/, '');
+  if (!cleaned) return '';
+  if (/^https?:\/\//i.test(cleaned)) {
+    return cleaned.toLowerCase();
+  }
+  if (/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(cleaned)) {
+    return `http://${cleaned.toLowerCase()}`;
+  }
+  return `https://${cleaned.toLowerCase()}`;
+}
+
+function buildOriginAllowlist(): OriginAllowlist {
+  const raw = process.env.CORS_ORIGIN ?? '';
+  const exact = new Set<string>([
+    'https://hack-the-city-2027.vercel.app',
+  ]);
+  const patterns: RegExp[] = [
+    /^https:\/\/hack-the-city-2027(?:-[a-z0-9-]+)?\.vercel\.app$/i,
+  ];
+
+  for (const part of raw.split(/[\s,]+/)) {
+    const normalized = normalizeOriginEntry(part);
+    if (!normalized) continue;
+    if (normalized.includes('*')) {
+      const regexBody = normalized.split('*').map(escapeRegex).join('[^/]+');
+      patterns.push(new RegExp(`^${regexBody}$`, 'i'));
+    } else {
+      exact.add(normalized);
+    }
+  }
+
+  if (process.env.NODE_ENV !== 'production') {
+    exact.add('http://localhost:3000');
+    exact.add('http://127.0.0.1:3000');
+    exact.add('http://localhost:5173');
+    exact.add('http://127.0.0.1:5173');
+  }
+
+  return { exact, patterns };
+}
+
+const originAllowlist = buildOriginAllowlist();
+
+function isOriginAllowed(origin: string): boolean {
+  const normalized = origin.trim().replace(/\/+$/, '').toLowerCase();
+  if (originAllowlist.exact.has(normalized)) return true;
+  return originAllowlist.patterns.some((pattern) => pattern.test(normalized));
+}
 
 const app = express();
 app.set('trust proxy', 1);
@@ -262,15 +302,16 @@ app.use((req, res, next) => {
   const originHeader = req.headers.origin;
   if (originHeader) {
     const normalizedOrigin = originHeader.trim().replace(/\/+$/, '');
+    const allowed = isOriginAllowed(normalizedOrigin);
     res.setHeader('Vary', 'Origin');
-    if (allowedOrigins.has(normalizedOrigin)) {
+    if (allowed) {
       res.setHeader('Access-Control-Allow-Origin', normalizedOrigin);
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
       res.setHeader('Access-Control-Max-Age', '86400');
     }
     if (req.method === 'OPTIONS') {
-      if (allowedOrigins.has(normalizedOrigin)) {
+      if (allowed) {
         res.status(204).end();
       } else {
         res.status(403).json({ error: 'Origin not allowed by CORS.' });
