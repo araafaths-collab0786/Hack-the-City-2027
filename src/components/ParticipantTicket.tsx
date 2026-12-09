@@ -1,7 +1,16 @@
-import { Download, ExternalLink, Printer, ShieldCheck } from 'lucide-react';
+import {
+  CheckCircle2,
+  CreditCard,
+  Download,
+  ExternalLink,
+  Loader2,
+  Printer,
+  ShieldCheck,
+} from 'lucide-react';
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import type { TeamRecord } from '../types/hackathon';
+import { startRazorpayCheckout } from '../utils/razorpay';
 
 interface ParticipantTicketProps {
   team: TeamRecord;
@@ -134,6 +143,13 @@ export function ParticipantTicket({
   const [showSupport, setShowSupport] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+
+  // Razorpay payment state for pending tickets
+  const [currentStatus, setCurrentStatus] = useState(team.paymentStatus);
+  const [currentUpiId, setCurrentUpiId] = useState(team.upiTransactionId);
+  const [payingPending, setPayingPending] = useState(false);
+  const [payError, setPayError] = useState('');
+  const [paySuccessMsg, setPaySuccessMsg] = useState('');
 
   const memberCount = team.participants.length;
   const otherMembers = team.participants
@@ -346,6 +362,34 @@ export function ParticipantTicket({
     }
   };
 
+  const handlePayPendingWithRazorpay = async () => {
+    setPayError('');
+    setPaySuccessMsg('');
+    setPayingPending(true);
+    try {
+      await startRazorpayCheckout({
+        amountInPaise: team.totalAmount * 100,
+        teamName: team.teamName,
+        leadName: team.leadName,
+        leadEmail: team.leadEmail,
+        leadPhone: team.leadPhone,
+        bookingId: team.bookingId,
+        onSuccess: (_res, rawResp) => {
+          setCurrentStatus('Verified');
+          setCurrentUpiId(rawResp.razorpay_payment_id);
+          setPaySuccessMsg(
+            `Payment of ${formatINR(team.totalAmount)} verified! (ID: ${rawResp.razorpay_payment_id})`
+          );
+        },
+        onError: (errMsg) => {
+          setPayError(errMsg);
+        },
+      });
+    } finally {
+      setPayingPending(false);
+    }
+  };
+
   return (
     <div className="flex flex-col items-center">
       {/* Model Ticket Card */}
@@ -400,10 +444,54 @@ export function ParticipantTicket({
           </button>
 
           {showSupport && (
-            <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 space-y-1">
+            <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 space-y-2">
               <p>
-                <strong>Payment Status:</strong> {team.paymentStatus} (UPI: {team.upiTransactionId})
+                <strong>Payment Status:</strong>{' '}
+                <span
+                  className={
+                    currentStatus === 'Verified'
+                      ? 'text-emerald-600 font-bold'
+                      : 'text-amber-600 font-bold'
+                  }
+                >
+                  {currentStatus}
+                </span>{' '}
+                (Ref: {currentUpiId})
               </p>
+
+              {currentStatus !== 'Verified' && (
+                <div className="pt-0.5 pb-1 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={payingPending}
+                      onClick={handlePayPendingWithRazorpay}
+                      className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#ff2fd1] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#ff4d8d] transition-colors cursor-pointer disabled:opacity-60"
+                    >
+                      {payingPending ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          Opening Razorpay...
+                        </>
+                      ) : (
+                        <>
+                          <CreditCard className="h-3.5 w-3.5" />
+                          Pay {formatINR(team.totalAmount)} with Razorpay
+                        </>
+                      )}
+                    </button>
+                    <span className="text-[11px] text-slate-600 font-medium">
+                      or Manual UPI to <code className="font-mono font-bold text-slate-800">9150587076@upi</code>
+                    </span>
+                  </div>
+                  {payError && <p className="text-rose-600 text-[11px]">{payError}</p>}
+                </div>
+              )}
+
+              {paySuccessMsg && (
+                <p className="text-emerald-600 font-medium text-[11px]">{paySuccessMsg}</p>
+              )}
+
               <p>
                 <strong>Organiser Desk:</strong> Aneesha S (9943117109) · Araafath S (9150587076) ·
                 Baladith R (8015616233) · Niranjan T (6380685858)

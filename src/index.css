@@ -12,7 +12,8 @@
     font-family: var(--font-body);
     background-color: #0b0a1f;
     color: #f7f2ff;
-    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
@@ -20,6 +21,7 @@
     overflow-x: hidden;
     font-size: 16px;
     line-height: 1.55;
+    -webkit-overflow-scrolling: touch;
   }
 
   :focus-visible {
@@ -424,17 +426,8 @@
   animation: digitFlip 0.45s var(--ease-ui) forwards;
 }
 
-@keyframes logoPulse {
-  0%, 100% {
-    box-shadow: 0 0 22px rgba(255, 47, 209, 0.4), 0 0 48px rgba(123, 47, 247, 0.25);
-  }
-  50% {
-    box-shadow: 0 0 34px rgba(255, 47, 209, 0.72), 0 0 64px rgba(53, 216, 255, 0.35);
-  }
-}
-
 .animate-logo-pulse {
-  animation: logoPulse 4s ease-in-out infinite;
+  box-shadow: 0 0 26px rgba(255, 47, 209, 0.55), 0 0 52px rgba(123, 47, 247, 0.3);
 }
 
 @keyframes wordMaskRise {

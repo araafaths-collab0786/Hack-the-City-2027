@@ -1,5 +1,16 @@
-import { CheckCircle2, Eye, EyeOff, Plus, Trash2, Upload } from 'lucide-react';
-import { useState } from 'react';
+import {
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Loader2,
+  Plus,
+  QrCode,
+  Smartphone,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import QRCode from 'qrcode';
+import { useEffect, useState } from 'react';
 import type { TeamRecord } from '../types/hackathon';
 import { apiUrl } from '../utils/api';
 import { ParticipantTicket } from './ParticipantTicket';
@@ -76,12 +87,46 @@ export function RegistrationSection({
   const [dragOver, setDragOver] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
 
+  // UPI QR Code Payment State
+  const [upiQrDataUrl, setUpiQrDataUrl] = useState<string>('');
+
+  const defaultUpiId =
+    typeof import.meta.env.VITE_UPI_ID === 'string' && import.meta.env.VITE_UPI_ID.trim()
+      ? import.meta.env.VITE_UPI_ID.trim()
+      : '9150587076@upi';
+  const defaultUpiName =
+    typeof import.meta.env.VITE_UPI_NAME === 'string' && import.meta.env.VITE_UPI_NAME.trim()
+      ? import.meta.env.VITE_UPI_NAME.trim()
+      : 'Hack the City 2027';
+
   const [errorMsg, setErrorMsg] = useState('');
   const [shakeKey, setShakeKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
   const participantCount = 1 + members.length;
   const totalFee = participantCount * 500;
+
+  const upiPaymentUri = `upi://pay?pa=${encodeURIComponent(defaultUpiId)}&pn=${encodeURIComponent(
+    defaultUpiName
+  )}&am=${totalFee}&cu=INR&tn=${encodeURIComponent(
+    teamName ? `Registration Fee - ${teamName.trim()}` : 'Hackathon Registration Fee'
+  )}`;
+
+  useEffect(() => {
+    let active = true;
+    QRCode.toDataURL(upiPaymentUri, {
+      width: 380,
+      margin: 1.5,
+      color: { dark: '#0b0a1f', light: '#ffffff' },
+    })
+      .then((url) => {
+        if (active) setUpiQrDataUrl(url);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [upiPaymentUri]);
 
   // Progress bar math
   const leadDone =
@@ -144,9 +189,15 @@ export function RegistrationSection({
     setErrorMsg('');
 
     if (!leadDone || !membersDone || !paymentDone) {
-      setErrorMsg(
-        'Please complete all required fields, upload the payment screenshot, enter UPI Transaction ID, and check the confirmation box.'
-      );
+      if (!confirmed) {
+        setErrorMsg('Please check the confirmation box below to verify your details.');
+      } else if (!screenshot || upiTransactionId.trim().length < 4) {
+        setErrorMsg(
+          'Please scan the QR code to pay, upload the payment screenshot, and enter the 12-digit UPI Transaction ID / UTR.'
+        );
+      } else {
+        setErrorMsg('Please complete all required fields for team lead and members.');
+      }
       setShakeKey((k) => k + 1);
       return;
     }
@@ -217,7 +268,7 @@ export function RegistrationSection({
       </div>
 
       {registrationClosed && !registeredTeam ? (
-        <div className="rounded-[6px] border border-[#ff4d8d]/50 bg-[#161440]/85 backdrop-blur-xl p-10 text-center">
+        <div className="rounded-[6px] border border-[#ff4d8d]/50 bg-[#161440]/95 p-10 text-center">
           <h3 className="font-display text-2xl sm:text-3xl text-[#ff4d8d]">
             Registration Closed
           </h3>
@@ -227,7 +278,7 @@ export function RegistrationSection({
           </p>
         </div>
       ) : registeredTeam ? (
-        <div className="rounded-[6px] border border-[#35d8ff]/40 bg-[#161440]/85 backdrop-blur-xl p-6 sm:p-10 space-y-8">
+        <div className="rounded-[6px] border border-[#35d8ff]/40 bg-[#161440]/95 p-6 sm:p-10 space-y-8">
           <div className="flex flex-col items-center text-center space-y-4">
             <div className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300">
               <CheckCircle2 className="h-8 w-8" />
@@ -265,7 +316,7 @@ export function RegistrationSection({
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="rounded-[6px] border border-white/12 bg-[#161440]/85 backdrop-blur-xl p-6 sm:p-8 shadow-2xl space-y-8"
+          className="rounded-[6px] border border-white/12 bg-[#161440]/95 p-6 sm:p-8 shadow-2xl space-y-8"
         >
           {/* Progress Bar */}
           <div>
@@ -492,76 +543,152 @@ export function RegistrationSection({
             </div>
           </div>
 
-          {/* Payment Screenshot & UPI ID */}
-          <div className="space-y-5 border-t border-white/15 pt-6">
-            <h3 className="font-display text-xl text-white">Payment Verification</h3>
-
+          {/* Step 3: Payment Section - Official UPI QR Code */}
+          <div className="space-y-6 border-t border-white/15 pt-6">
             <div>
-              <label className="block text-xs text-[#b9a9d9] mb-2">
-                Payment Screenshot (including Transaction ID) *
-              </label>
-              <label
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragOver(true);
-                }}
-                onDragLeave={() => setDragOver(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setDragOver(false);
-                  handleFile(e.dataTransfer.files?.[0]);
-                }}
-                className={`flex flex-col items-center justify-center rounded-[4px] border-2 border-dashed p-6 text-center transition-colors cursor-pointer ${
-                  dragOver
-                    ? 'border-[#35d8ff] bg-[#35d8ff]/10'
-                    : 'border-white/20 bg-white/[0.02] hover:border-[#ff2fd1]/70'
-                }`}
-              >
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="sr-only"
-                  onChange={(e) => handleFile(e.target.files?.[0])}
-                />
-                {screenshot ? (
-                  <div className="space-y-3">
+              <span className="font-digital text-xs uppercase tracking-widest text-[#35d8ff]">
+                Step 03
+              </span>
+              <h3 className="font-display text-xl text-white">Payment Verification</h3>
+              <p className="text-xs text-[#b9a9d9] mt-0.5">
+                Scan the official QR code below with any UPI app to complete your team payment, then upload your transaction screenshot and enter the 12-digit UTR.
+              </p>
+            </div>
+
+            <div className="rounded-[6px] border border-[#35d8ff]/40 bg-[#0b0a1f]/85 p-5 sm:p-6 shadow-[0_0_25px_rgba(53,216,255,0.12)] space-y-5 max-w-2xl mx-auto">
+              {/* Card Header */}
+              <div className="flex items-start justify-between border-b border-white/10 pb-3 gap-2">
+                <div>
+                  <h4 className="font-display font-semibold text-white text-base flex items-center gap-2">
+                    <QrCode className="h-5 w-5 text-[#35d8ff]" />
+                    UPI Payment QR Code
+                  </h4>
+                  <p className="text-xs text-[#b9a9d9] mt-1">
+                    Scan with Google Pay, PhonePe, Paytm, BHIM, Cred, or any UPI app
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <span className="block text-[11px] text-[#b9a9d9]">Payable Amount</span>
+                  <span className="font-digital text-xl font-bold text-[#ff2fd1]">
+                    ₹{totalFee.toLocaleString('en-IN')}
+                  </span>
+                </div>
+              </div>
+
+              {/* QR Code Container */}
+              <div className="flex flex-col items-center text-center py-1">
+                <div className="rounded-lg bg-white p-3 shadow-[0_0_25px_rgba(53,216,255,0.25)] border-2 border-[#35d8ff]/40 inline-block">
+                  {upiQrDataUrl ? (
                     <img
-                      src={screenshot}
-                      alt="Uploaded payment screenshot preview"
-                      className="mx-auto max-h-48 rounded border border-white/20 object-contain"
+                      src={upiQrDataUrl}
+                      alt="UPI Payment QR Code"
+                      className="h-48 w-48 sm:h-56 sm:w-56 object-contain"
                     />
-                    <span className="block text-xs font-medium text-[#35d8ff]">
-                      Screenshot attached · Click or drop to replace
-                    </span>
-                  </div>
-                ) : (
-                  <>
-                    <Upload className="h-8 w-8 text-[#ff2fd1] mb-2" aria-hidden="true" />
-                    <span className="text-sm font-medium text-white">
-                      Drop your payment screenshot here or click to upload
-                    </span>
-                    <span className="mt-1 text-xs text-[#b9a9d9]">PNG, JPG or WebP image</span>
-                  </>
-                )}
-              </label>
+                  ) : (
+                    <div className="h-48 w-48 sm:h-56 sm:w-56 flex flex-col items-center justify-center text-slate-800 gap-2">
+                      <Loader2 className="h-6 w-6 animate-spin text-[#ff2fd1]" />
+                      <span className="text-xs font-medium">Generating QR...</span>
+                    </div>
+                  )}
+                </div>
+                <p className="mt-2 text-xs text-[#b9a9d9]">
+                  Amount <span className="font-bold text-[#35d8ff]">₹{totalFee.toLocaleString('en-IN')}</span> automatically embedded in QR
+                </p>
+                <p className="text-[11px] text-[#b9a9d9]/70 mt-0.5">
+                  ({participantCount} Participants × ₹500)
+                </p>
+              </div>
+
+              {/* Payee Info (Note: Plain text UPI ID is hidden on register page as requested) */}
+              <div className="rounded bg-white/[0.04] p-3 border border-white/5 flex items-center justify-between text-left">
+                <div>
+                  <span className="block text-[11px] text-[#b9a9d9]">Payee</span>
+                  <span className="text-xs font-semibold text-white">{defaultUpiName}</span>
+                </div>
+                <div className="text-right">
+                  <span className="block text-[11px] text-[#b9a9d9]">Registration Fee</span>
+                  <span className="text-xs font-semibold text-[#35d8ff]">₹500 / participant</span>
+                </div>
+              </div>
+
+              {/* Mobile Deep Link */}
+              <a
+                href={upiPaymentUri}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-[4px] border border-[#35d8ff]/40 bg-[#35d8ff]/10 px-4 py-2.5 text-xs font-semibold text-[#35d8ff] hover:bg-[#35d8ff]/20 transition-all"
+              >
+                <Smartphone className="h-4 w-4" />
+                Pay directly in UPI App (Mobile Only)
+              </a>
+
+              {/* Screenshot Upload Dropzone */}
+              <div>
+                <label className="block text-xs text-[#b9a9d9] mb-1.5 font-medium">
+                  Payment Screenshot (including Transaction ID) *
+                </label>
+                <label
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragOver(true);
+                  }}
+                  onDragLeave={() => setDragOver(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragOver(false);
+                    handleFile(e.dataTransfer.files?.[0]);
+                  }}
+                  className={`flex flex-col items-center justify-center rounded-[4px] border-2 border-dashed p-5 text-center transition-colors cursor-pointer ${
+                    dragOver
+                      ? 'border-[#35d8ff] bg-[#35d8ff]/10'
+                      : 'border-white/20 bg-white/[0.02] hover:border-[#35d8ff]/70'
+                  }`}
+                >
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    onChange={(e) => handleFile(e.target.files?.[0])}
+                  />
+                  {screenshot ? (
+                    <div className="space-y-2">
+                      <img
+                        src={screenshot}
+                        alt="Uploaded payment screenshot preview"
+                        className="mx-auto max-h-44 rounded border border-white/20 object-contain"
+                      />
+                      <span className="block text-xs font-medium text-[#35d8ff]">
+                        Screenshot attached · Click or drop to replace
+                      </span>
+                    </div>
+                  ) : (
+                    <>
+                      <Upload className="h-7 w-7 text-[#35d8ff] mb-1.5" aria-hidden="true" />
+                      <span className="text-sm font-medium text-white">
+                        Drop your payment screenshot here or click to upload
+                      </span>
+                      <span className="mt-0.5 text-xs text-[#b9a9d9]">PNG, JPG or WebP image</span>
+                    </>
+                  )}
+                </label>
+              </div>
+
+              {/* UPI Transaction ID / UTR */}
+              <div>
+                <label htmlFor="upi-tx-id" className="block text-xs text-[#b9a9d9] mb-1.5 font-medium">
+                  UPI Transaction ID / 12-digit UTR *
+                </label>
+                <input
+                  id="upi-tx-id"
+                  type="text"
+                  required
+                  value={upiTransactionId}
+                  onChange={(e) => setUpiTransactionId(e.target.value)}
+                  placeholder="Enter 12-digit UTR / UPI Transaction Reference"
+                  className={inputCls}
+                />
+              </div>
             </div>
 
-            <div>
-              <label htmlFor="upi-tx-id" className="block text-xs text-[#b9a9d9] mb-1.5">
-                UPI Transaction ID *
-              </label>
-              <input
-                id="upi-tx-id"
-                type="text"
-                required
-                value={upiTransactionId}
-                onChange={(e) => setUpiTransactionId(e.target.value)}
-                placeholder="Enter 12-digit UTR / UPI Transaction Reference"
-                className={inputCls}
-              />
-            </div>
-
-            <label className="flex items-start gap-3 cursor-pointer select-none pt-1">
+            <label className="flex items-start gap-3 cursor-pointer select-none pt-2 max-w-2xl mx-auto">
               <input
                 type="checkbox"
                 checked={confirmed}

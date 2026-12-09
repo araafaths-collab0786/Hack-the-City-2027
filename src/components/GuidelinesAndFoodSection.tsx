@@ -144,7 +144,7 @@ export function GuidelinesAndFoodSection({
         </div>
 
         <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="neon-card neon-card-hover rounded-[6px] bg-[#161440]/80 backdrop-blur-md p-6 transition-all duration-300 ease-[cubic-bezier(.2,.8,.2,1)]">
+          <div className="neon-card neon-card-hover rounded-[6px] bg-[#161440]/92 p-6 transition-shadow duration-300 ease-[cubic-bezier(.2,.8,.2,1)]">
             <h3 className="font-display text-xl text-white">Event Essentials</h3>
             <div className="mt-4 rounded-[6px] border border-[#ff2fd1]/50 bg-[#ff2fd1]/15 p-3.5">
               <span className="font-digital text-[11px] font-bold uppercase tracking-wider text-[#ff2fd1]">
@@ -168,7 +168,7 @@ export function GuidelinesAndFoodSection({
             </ul>
           </div>
 
-          <div className="neon-card neon-card-hover rounded-[6px] bg-[#161440]/80 backdrop-blur-md p-6 transition-all duration-300 ease-[cubic-bezier(.2,.8,.2,1)]">
+          <div className="neon-card neon-card-hover rounded-[6px] bg-[#161440]/92 p-6 transition-shadow duration-300 ease-[cubic-bezier(.2,.8,.2,1)]">
             <h3 className="font-display text-xl text-white">Judging &amp; Evaluation</h3>
             <ul className="mt-4 space-y-3 text-sm text-[#b9a9d9] list-disc pl-5">
               <li>
@@ -193,7 +193,7 @@ export function GuidelinesAndFoodSection({
             </ul>
           </div>
 
-          <div className="neon-card neon-card-hover rounded-[6px] bg-[#161440]/80 backdrop-blur-md p-6 transition-all duration-300 ease-[cubic-bezier(.2,.8,.2,1)]">
+          <div className="neon-card neon-card-hover rounded-[6px] bg-[#161440]/92 p-6 transition-shadow duration-300 ease-[cubic-bezier(.2,.8,.2,1)]">
             <h3 className="font-display text-xl text-white">Registration Guidelines</h3>
             <ul className="mt-4 space-y-3 text-sm text-[#b9a9d9] list-disc pl-5">
               <li>
@@ -265,12 +265,12 @@ export function GuidelinesAndFoodSection({
               return (
                 <div
                   key={item.name}
-                  className="food-neon-card group relative overflow-hidden rounded-[12px] bg-gradient-to-b from-[#0c1430]/95 via-[#080d22]/95 to-[#060918]/98 backdrop-blur-md px-5 py-7 min-h-[246px] flex flex-col items-center justify-between text-center transition-all duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1.5 sm:last:col-span-2 lg:last:col-span-1"
+                  className="food-neon-card group relative overflow-hidden rounded-[12px] bg-gradient-to-b from-[#0c1430] via-[#080d22] to-[#060918] px-5 py-7 min-h-[246px] flex flex-col items-center justify-between text-center transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1.5 sm:last:col-span-2 lg:last:col-span-1"
                 >
                   {/* Subtle top ambient radial aura */}
                   <div
                     aria-hidden="true"
-                    className={`pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 h-32 w-32 rounded-full blur-2xl opacity-35 transition-opacity duration-300 group-hover:opacity-65 ${item.ambientGlow}`}
+                    className={`pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 h-28 w-28 rounded-full opacity-30 transition-opacity duration-300 group-hover:opacity-55 ${item.ambientGlow}`}
                   />
 
                   <div
@@ -311,6 +311,8 @@ export function GuidelinesAndFoodSection({
           <img
             src="/assets/aistudio/Neon_Vice_City_Sunset_Skyline_a819eecf.png"
             alt=""
+            loading="lazy"
+            decoding="async"
             crossOrigin="anonymous"
             className="absolute inset-0 h-full w-full object-cover object-center opacity-90 scale-105"
           />
@@ -318,10 +320,10 @@ export function GuidelinesAndFoodSection({
         </div>
 
         <div className="relative z-10 mx-auto w-full max-w-[1200px] px-4 sm:px-6">
-          {/* Top Grid: Hero Content & Official Poster */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Top Grid: Hero Content & Official Event Flyer */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
             {/* Left Side: Cinematic Hero Text & CTAs */}
-            <div className="lg:col-span-7 space-y-6">
+            <div className="lg:col-span-6 space-y-6">
               <div
                 className={`inline-flex items-center gap-3 rounded-full border px-4 py-1.5 font-digital text-xs font-bold uppercase tracking-[0.18em] ${
                   registrationClosed
@@ -341,7 +343,7 @@ export function GuidelinesAndFoodSection({
               </div>
 
               <div className="space-y-3">
-                <h3 className="font-display text-4xl sm:text-6xl lg:text-7xl tracking-tight text-white leading-[1.06] text-balance">
+                <h3 className="font-display text-4xl sm:text-5xl xl:text-6xl tracking-tight text-white leading-[1.06] text-balance">
                   {registrationClosed ? 'REGISTRATION IS CLOSED.' : 'REGISTRATION IS OPEN.'}
                 </h3>
                 <p className="font-display text-sm sm:text-base text-[#ff9ce6] tracking-widest uppercase">
@@ -354,7 +356,7 @@ export function GuidelinesAndFoodSection({
                   type="button"
                   disabled={registrationClosed}
                   onClick={() => scrollTo('registration')}
-                  className={`group inline-flex min-h-[50px] items-center justify-center gap-2 rounded-[8px] px-8 text-base font-semibold transition-all ${
+                  className={`group inline-flex min-h-[50px] items-center justify-center gap-2 rounded-[8px] px-8 text-base font-semibold transition-transform ${
                     registrationClosed
                       ? 'bg-white/10 text-white/45 border border-white/12 cursor-not-allowed'
                       : 'venue-cta-btn text-white cursor-pointer hover:-translate-y-0.5'
@@ -369,7 +371,7 @@ export function GuidelinesAndFoodSection({
                 <button
                   type="button"
                   onClick={() => scrollTo('schedule')}
-                  className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-[8px] border border-[#35d8ff] bg-[#0b0a1f]/70 px-7 text-base font-semibold text-[#35d8ff] hover:bg-[#35d8ff]/15 transition-colors cursor-pointer"
+                  className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-[8px] border border-[#35d8ff] bg-[#0b0a1f]/85 px-7 text-base font-semibold text-[#35d8ff] hover:bg-[#35d8ff]/15 transition-colors cursor-pointer"
                 >
                   <span>VIEW EVENT SCHEDULE</span>
                   <span>→</span>
@@ -377,27 +379,24 @@ export function GuidelinesAndFoodSection({
               </div>
             </div>
 
-            {/* Right Side: Official Event Poster Showcase without outer border box */}
-            <div className="lg:col-span-5 relative flex justify-center">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-3 rounded-[20px] bg-gradient-to-tr from-[#ff2fd1]/25 via-[#7b2ff7]/25 to-[#00e5ff]/25 blur-2xl opacity-80"
-              />
-
-              <div className="relative overflow-hidden rounded-[12px] p-2 transition-all duration-300 hover:-translate-y-1.5">
+            {/* Right Side: Official Event Poster Showcase */}
+            <div className="lg:col-span-6 relative flex justify-center">
+              <div className="relative w-full max-w-[580px] overflow-hidden rounded-[12px] border border-[#ff2fd1]/35 bg-[#0b0a1f]/80 p-1.5 shadow-[0_0_32px_rgba(255,47,209,0.22)] transition-transform duration-300 hover:-translate-y-1.5">
                 <img
-                  src="/assets/aistudio/Hack_the_City_2027_Poster_de5eecce.png"
+                  src="/assets/aistudio/WhatsApp_Image_2026-12-09_at_2.36.45_PM_dc873583.jpeg"
                   alt="Hack the City 2027 Official Event Poster"
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   crossOrigin="anonymous"
-                  className="block max-h-[360px] w-auto rounded-[8px] object-contain shadow-2xl bg-white"
+                  className="block w-full h-auto rounded-[8px] object-contain"
                 />
               </div>
             </div>
           </div>
 
           {/* Event Information Horizontal Strip */}
-          <div className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 rounded-[12px] border border-white/12 bg-[#0e0c29]/75 backdrop-blur-md p-6">
+          <div className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 rounded-[12px] border border-white/12 bg-[#0e0c29]/92 p-6">
             <div className="border-b sm:border-b-0 sm:border-r border-white/10 pb-4 sm:pb-0 sm:pr-4">
               <span className="font-digital text-[11px] font-bold uppercase tracking-[0.16em] text-[#a596cc]">
                 EVENT DATE
@@ -445,7 +444,7 @@ export function GuidelinesAndFoodSection({
           </div>
 
           {/* Before You Arrive Requirements Section */}
-          <div className="mt-10 rounded-[12px] border border-white/12 bg-[#0e0c29]/75 backdrop-blur-md p-6 sm:p-8">
+          <div className="mt-10 rounded-[12px] border border-white/12 bg-[#0e0c29]/92 p-6 sm:p-8">
             <h4 className="font-display text-xl sm:text-2xl text-white mb-6">BEFORE YOU ARRIVE</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
               {[

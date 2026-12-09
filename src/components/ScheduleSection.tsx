@@ -94,7 +94,7 @@ function TimelineColumn({
   activeOffset: number | null;
 }) {
   return (
-    <div className="rounded-[6px] border border-white/12 bg-[#161440]/80 backdrop-blur-xl p-6 sm:p-8">
+    <div className="rounded-[6px] border border-white/12 bg-[#161440]/94 p-6 sm:p-8">
       <div className="inline-block rounded-[6px] bg-gradient-to-r from-[#ff2fd1]/25 to-[#7b2ff7]/25 border border-[#ff2fd1]/50 px-5 py-2 mb-8">
         <h3 className="font-display text-lg sm:text-xl text-white tracking-wide">{heading}</h3>
       </div>

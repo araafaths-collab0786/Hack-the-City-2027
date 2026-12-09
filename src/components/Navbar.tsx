@@ -34,7 +34,7 @@ export function Navbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-16 w-full border-b border-white/12 bg-[#0b0a1f]/60 backdrop-blur-[14px] no-print">
+      <header className="sticky top-0 z-40 h-16 w-full border-b border-white/12 bg-[#0b0a1f]/92 backdrop-blur-sm no-print">
         <div className="mx-auto flex h-full max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6">
           <a
             href="#hero"
